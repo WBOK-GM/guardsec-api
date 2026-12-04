@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:vaultguard_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    url: jdbc:h2:mem:guardsec_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
@@ -28,7 +28,7 @@ server:
     include-message: never
     include-stacktrace: never
 
-vaultguard:
+guardsec:
   jwt:
     # Deterministic 32-byte Base64 dummy key for H2 test execution only
     secret-b64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
@@ -43,4 +43,4 @@ vaultguard:
 
 logging:
   level:
-    com.wbok.vaultguard: INFO
+    com.wbok.guardsec: INFO

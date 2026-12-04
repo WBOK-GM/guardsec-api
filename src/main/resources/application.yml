@@ -1,11 +1,11 @@
 spring:
   application:
-    name: vaultguard-api
+    name: guardsec-api
   profiles:
     default: dev
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:vaultguard}
-    username: ${POSTGRES_USER:vaultguard}
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:guardsec}
+    username: ${POSTGRES_USER:guardsec}
     password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
@@ -28,7 +28,7 @@ server:
     include-stacktrace: never
     include-binding-errors: never
 
-vaultguard:
+guardsec:
   jwt:
     secret-b64: ${JWT_SECRET_B64}
     access-token-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}

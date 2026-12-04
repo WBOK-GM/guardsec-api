@@ -1,4 +1,4 @@
-package com.wbok.vaultguard.config;
+package com.wbok.guardsec.config;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -10,11 +10,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Validated application configuration properties under the {@code vaultguard} prefix.
+ * Validated application configuration properties under the {@code guardsec} prefix.
  */
 @Validated
-@ConfigurationProperties(prefix = "vaultguard")
-public record VaultProperties(
+@ConfigurationProperties(prefix = "guardsec")
+public record GuardSecProperties(
         @Valid @NotNull JwtProperties jwt,
         @Valid @NotNull CryptoProperties crypto,
         @Valid @NotNull SecurityProperties security,

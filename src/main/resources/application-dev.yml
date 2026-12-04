@@ -14,10 +14,10 @@ server:
     include-message: never
     include-stacktrace: never
 
-vaultguard:
+guardsec:
   rate-limit:
     auth-capacity: 30
 
 logging:
   level:
-    com.wbok.vaultguard: DEBUG
+    com.wbok.guardsec: DEBUG

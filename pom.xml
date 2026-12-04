@@ -12,9 +12,9 @@
     </parent>
 
     <groupId>com.wbok</groupId>
-    <artifactId>vaultguard-api</artifactId>
+    <artifactId>guardsec-api</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>vaultguard-api</name>
+    <name>guardsec-api</name>
     <description>Security-first Java 21 / Spring Boot 3.4 Secrets Vault API with AES-256-GCM, Argon2id, JWT rotation, RBAC, and SHA-256 hash-chain audit logging</description>
 
     <properties>
