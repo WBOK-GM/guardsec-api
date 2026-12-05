@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.4.5</version>
+        <version>3.5.14</version>
         <relativePath/>
     </parent>
 
@@ -15,16 +15,31 @@
     <artifactId>guardsec-api</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <name>guardsec-api</name>
-    <description>Security-first Java 21 / Spring Boot 3.4 Secrets Vault API with AES-256-GCM, Argon2id, JWT rotation, RBAC, and SHA-256 hash-chain audit logging</description>
+    <description>Security-first Java 21 / Spring Boot 3.5 Secrets Vault API with AES-256-GCM, Argon2id, JWT rotation, RBAC, and SHA-256 hash-chain audit logging</description>
 
     <properties>
         <java.version>21</java.version>
         <maven.compiler.release>21</maven.compiler.release>
         <jjwt.version>0.12.6</jjwt.version>
-        <bouncycastle.version>1.80</bouncycastle.version>
+        <bouncycastle.version>1.85</bouncycastle.version>
         <bucket4j.version>8.14.0</bucket4j.version>
         <springdoc.version>2.8.8</springdoc.version>
+        <postgresql.version>42.7.12</postgresql.version>
+        <tomcat.version>10.1.59</tomcat.version>
+        <jackson-bom.version>2.18.11</jackson-bom.version>
+        <micrometer.version>1.15.12</micrometer.version>
+        <spring-framework.version>6.2.19</spring-framework.version>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.data</groupId>
+                <artifactId>spring-data-commons</artifactId>
+                <version>3.5.12</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>

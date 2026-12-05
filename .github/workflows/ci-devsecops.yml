@@ -1,0 +1,134 @@
+name: DevSecOps CI
+
+on:
+  push:
+    branches: [dev, qa, main]
+  pull_request:
+    branches: [dev, qa, main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  commit-lint:
+    name: Conventional Commit Lint
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR commit messages
+        shell: bash
+        run: |
+          PATTERN='^(feat|fix|sec|test|docs|ci|chore|refactor)(\([a-z0-9-]+\))?: .{5,100}$'
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          FAILED=0
+          while IFS= read -r msg; do
+            if [[ ! "$msg" =~ $PATTERN ]]; then
+              echo "::error::Invalid Conventional Commit message: $msg"
+              FAILED=1
+            fi
+          done < <(git log --format=%s "${BASE_SHA}..${HEAD_SHA}")
+          exit "$FAILED"
+
+  build-and-test:
+    name: Maven Build & Security Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Temurin JDK 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run Maven verify
+        run: mvn -B verify
+
+  trivy-scan:
+    name: Trivy Filesystem Vulnerability Scan
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Temurin JDK 21 with Maven cache
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Populate local Maven cache for Trivy
+        timeout-minutes: 5
+        run: mvn -B -ntp dependency:resolve
+
+      - name: Run Trivy FS scan
+        timeout-minutes: 10
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          trivyignores: .trivyignore
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          cache: true
+          timeout: 8m
+
+  semgrep:
+    name: Semgrep SAST (Java & OWASP Top 10)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Run Semgrep scan
+        run: semgrep scan --config p/java --config p/owasp-top-ten --error
+
+  codeql:
+    name: CodeQL Java SAST
+    if: github.ref == 'refs/heads/qa' || github.ref == 'refs/heads/main' || github.base_ref == 'qa' || github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        with:
+          languages: java-kotlin
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+
+  env-gate-check:
+    name: Environment Hardening & Compose Gate
+    if: github.ref == 'refs/heads/qa' || github.ref == 'refs/heads/main' || github.base_ref == 'qa' || github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify prod profile disables Swagger/OpenAPI
+        shell: bash
+        run: |
+          grep -qE '^\s*enabled:\s*false' src/main/resources/application-prod.yml
+          ! grep -qE '^\s*enabled:\s*true' src/main/resources/application-prod.yml
+
+      - name: Validate docker compose configuration
+        run: docker compose --env-file .env.example config -q
