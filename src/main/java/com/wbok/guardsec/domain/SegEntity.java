@@ -13,8 +13,8 @@ import java.util.UUID;
  * JPA entity mapped to the {@code secrets} table storing AES-256-GCM encrypted secrets.
  */
 @Entity
-@Table(name = "secrets")
-public class SecretEntity {
+@Table(name = "segs")
+public class SegEntity {
 
     @Id
     @Column(name = "id", nullable = false, updatable = false)
@@ -44,10 +44,10 @@ public class SecretEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    protected SecretEntity() {
+    protected SegEntity() {
     }
 
-    public SecretEntity(
+    public SegEntity(
             UUID id,
             UUID ownerId,
             String name,
