@@ -69,16 +69,21 @@ jobs:
           cache: maven
 
       - name: Populate local Maven cache for Trivy
-        run: mvn -B -q dependency:resolve
+        timeout-minutes: 5
+        run: mvn -B -ntp dependency:resolve
 
       - name: Run Trivy FS scan
+        timeout-minutes: 10
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
+          trivyignores: .trivyignore
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+          cache: true
+          timeout: 8m
 
   semgrep:
     name: Semgrep SAST (Java & OWASP Top 10)
