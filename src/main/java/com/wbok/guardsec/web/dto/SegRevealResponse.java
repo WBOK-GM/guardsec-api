@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * Decrypted secret payload returned exclusively on explicit reveal requests.
  */
-public record SecretRevealResponse(
+public record SegRevealResponse(
         UUID id,
         String name,
         String value,
