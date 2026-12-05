@@ -1,0 +1,23 @@
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+management:
+  endpoint:
+    health:
+      show-details: when_authorized
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+
+guardsec:
+  rate-limit:
+    auth-capacity: 15
+
+logging:
+  level:
+    com.wbok.guardsec: INFO
