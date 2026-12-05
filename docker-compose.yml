@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: guardsec-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-guardsec}
+      POSTGRES_USER: ${POSTGRES_USER:-guardsec}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-guardsec} -d ${POSTGRES_DB:-guardsec}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - guardsec-internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: guardsec-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - guardsec-internal
+
+  guardsec-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: guardsec-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-guardsec}
+      POSTGRES_USER: ${POSTGRES_USER:-guardsec}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      JWT_SECRET_B64: ${JWT_SECRET_B64:?JWT_SECRET_B64 is required}
+      VAULT_MASTER_KEY_B64: ${VAULT_MASTER_KEY_B64:?VAULT_MASTER_KEY_B64 is required}
+      JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
+      JWT_REFRESH_TTL_SECONDS: ${JWT_REFRESH_TTL_SECONDS:-604800}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080}
+    ports:
+      - "8080:8080"
+    networks:
+      - guardsec-internal
+
+volumes:
+  postgres_data:
+
+networks:
+  guardsec-internal:
+    driver: bridge
