@@ -1,0 +1,119 @@
+name: DevSecOps CI
+
+on:
+  push:
+    branches: [dev, qa, main]
+  pull_request:
+    branches: [dev, qa, main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  commit-lint:
+    name: Conventional Commit Lint
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR commit messages
+        shell: bash
+        run: |
+          PATTERN='^(feat|fix|sec|test|docs|ci|chore|refactor)(\([a-z0-9-]+\))?: .{5,100}$'
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          FAILED=0
+          while IFS= read -r msg; do
+            if [[ ! "$msg" =~ $PATTERN ]]; then
+              echo "::error::Invalid Conventional Commit message: $msg"
+              FAILED=1
+            fi
+          done < <(git log --format=%s "${BASE_SHA}..${HEAD_SHA}")
+          exit "$FAILED"
+
+  build-and-test:
+    name: Maven Build & Security Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run Maven verify
+        run: mvn -B verify
+
+  trivy-scan:
+    name: Trivy Filesystem Vulnerability Scan
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy FS scan
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  semgrep:
+    name: Semgrep SAST (Java & OWASP Top 10)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep scan
+        run: semgrep scan --config p/java --config p/owasp-top-ten --error
+
+  codeql:
+    name: CodeQL Java SAST
+    if: github.ref == 'refs/heads/qa' || github.ref == 'refs/heads/main' || github.base_ref == 'qa' || github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+  env-gate-check:
+    name: Environment Hardening & Compose Gate
+    if: github.ref == 'refs/heads/qa' || github.ref == 'refs/heads/main' || github.base_ref == 'qa' || github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify prod profile disables Swagger/OpenAPI
+        shell: bash
+        run: |
+          grep -qE '^\s*enabled:\s*false' src/main/resources/application-prod.yml
+          ! grep -qE '^\s*enabled:\s*true' src/main/resources/application-prod.yml
+
+      - name: Validate docker compose configuration
+        run: docker compose --env-file .env.example config -q
