@@ -16,7 +16,7 @@ GuardSec API follows a strict 3-environment promotion flow:
 | `hotfix/<kebab-case>` | Prod Emergency | `main` | `main` (+ back-merge `qa`, `dev`) | Critical production patches |
 | `dev` | **Development** | — | `qa` | Continuous integration |
 | `qa` | **QA / Staging** | `dev` | `main` | Pre-production validation + SAST/SCA gates |
-| `main` | **Production** | `qa` | — (`vX.Y.Z` tag) | Stable hardened releases; no direct pushes |
+| `main` | **Production** | `qa` | — (`vX.Y.Z` tag) | Stable hardened releases; no direct pushes (rule) |
 
 ## Spring Boot Environment Profiles
 
