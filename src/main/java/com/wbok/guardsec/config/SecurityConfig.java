@@ -19,7 +19,6 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
@@ -54,7 +53,8 @@ public class SecurityConfig {
             AccessDeniedHandler accessDeniedHandler
     ) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
+                // Stateless Bearer-JWT API endpoints do not use cookie auth; keep CSRF active elsewhere
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/v1/**"))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> headers
