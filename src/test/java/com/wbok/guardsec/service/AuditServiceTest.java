@@ -46,7 +46,7 @@ class AuditServiceTest {
         UUID actorId = UUID.randomUUID();
         AuditEventEntity first = auditService.record(null, AuditAction.LOGIN_FAILED, "unknown@example.com", "FAILURE", "127.0.0.1");
         AuditEventEntity second = auditService.record(actorId, AuditAction.USER_REGISTERED, actorId.toString(), "SUCCESS", "127.0.0.1");
-        AuditEventEntity third = auditService.record(actorId, AuditAction.SECRET_CREATED, "db-password", "SUCCESS", "127.0.0.1");
+        AuditEventEntity third = auditService.record(actorId, AuditAction.SEG_CREATED, "db-password", "SUCCESS", "127.0.0.1");
 
         AuditVerifyResponse response = auditService.verifyChain();
 
@@ -62,8 +62,8 @@ class AuditServiceTest {
     void shouldDetectTamperingAndReportBrokenEventId_whenEventIsModifiedInDatabase() {
         UUID actorId = UUID.randomUUID();
         auditService.record(actorId, AuditAction.USER_REGISTERED, actorId.toString(), "SUCCESS", "10.0.0.1");
-        AuditEventEntity tamperedTarget = auditService.record(actorId, AuditAction.SECRET_REVEALED, "api-key", "SUCCESS", "10.0.0.1");
-        auditService.record(actorId, AuditAction.SECRET_DELETED, "api-key", "SUCCESS", "10.0.0.1");
+        AuditEventEntity tamperedTarget = auditService.record(actorId, AuditAction.SEG_REVEALED, "api-key", "SUCCESS", "10.0.0.1");
+        auditService.record(actorId, AuditAction.SEG_DELETED, "api-key", "SUCCESS", "10.0.0.1");
 
         jdbcTemplate.update("UPDATE audit_events SET outcome = 'TAMPERED' WHERE id = ?", tamperedTarget.getId());
 

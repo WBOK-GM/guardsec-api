@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * Non-sensitive secret metadata returned on creation, update, and listing.
  */
-public record SecretMetadataResponse(
+public record SegMetadataResponse(
         UUID id,
         UUID ownerId,
         String name,
