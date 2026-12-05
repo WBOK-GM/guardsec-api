@@ -1,0 +1,8 @@
+# Documented non-applicable Spring Framework 7.0.9-only CVEs on Spring Boot 3.5.x
+# GuardSec API is a stateless JSON REST API: no XsltView, no SSE endpoints, and no server-side view rendering.
+
+# spring-webmvc XsltView path limitation (requires Spring Framework 7.0.9 / Boot 4.x; XsltView is never used)
+CVE-2026-47884
+
+# spring-webmvc SSE view stream corruption (requires Spring Framework 7.0.9 / Boot 4.x; SSE/views are never used)
+CVE-2026-47890
